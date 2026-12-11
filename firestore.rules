@@ -1,0 +1,15 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/orders/{orderId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      // Demo rule: the signed-in user can create an order under their own UID.
+      // Production: move order creation behind a trusted function that verifies Stripe payment.
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.keys().hasOnly(['basket', 'amount', 'created']);
+      allow update, delete: if false;
+    }
+  }
+}
